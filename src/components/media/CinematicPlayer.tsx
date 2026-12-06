@@ -11,6 +11,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { formatDuration } from '../../lib/formatters';
+import { ambientAudio } from '../../lib/ambientAudio';
 
 interface CinematicPlayerProps {
   src: string;
@@ -60,6 +61,14 @@ export function CinematicPlayer({
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
+
+  // Softly duck looping background music while an unmuted portfolio video plays
+  useEffect(() => {
+    ambientAudio.setDucked(playing && !muted);
+    return () => {
+      ambientAudio.setDucked(false);
+    };
+  }, [playing, muted]);
 
   const togglePlay = useCallback(async () => {
     const vid = videoRef.current;

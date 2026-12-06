@@ -90,14 +90,18 @@ export function Navbar({ activeSection }: { activeSection: string }) {
             <button
               type="button"
               onClick={handleToggleAudio}
-              aria-label={audioOn ? 'Mute ambient audio' : 'Play ambient audio'}
+              aria-label={audioOn ? 'Mute background music' : 'Play background music'}
               aria-pressed={audioOn}
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-silver transition hover:border-cyan-electric/50 hover:text-alabaster focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-electric"
+              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-electric ${
+                audioOn
+                  ? 'border-cyan-electric/60 bg-cyan-electric/10 text-alabaster shadow-[0_0_18px_rgba(56,189,248,0.2)]'
+                  : 'border-white/15 bg-white/[0.03] text-silver hover:border-cyan-electric/50 hover:text-alabaster'
+              }`}
               data-cursor="AUDIO"
             >
               {audioOn ? (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 text-cyan-electric" />
+                  <Volume2 className="h-3.5 w-3.5 animate-pulse text-cyan-electric" />
                   <span className="hidden sm:inline">Sound On</span>
                 </>
               ) : (

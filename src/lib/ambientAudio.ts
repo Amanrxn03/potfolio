@@ -1,90 +1,104 @@
+const TRACK_URL = '/assets/portfolio/audio/background-music.mp3';
+const NORMAL_VOLUME = 0.38;
+const DUCKED_VOLUME = 0.06;
+
 /**
- * Optional, strictly user-triggered ambient cinema pad using Web Audio API.
- * Never autoplays; cleans up nodes gracefully on disable.
+ * User-controlled looping background soundtrack player with smooth volume fades
+ * and automatic ducking while portfolio videos play with sound.
+ * Never autoplays without user interaction.
  */
 class AmbientAudioEngine {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private oscs: OscillatorNode[] = [];
+  private audio: HTMLAudioElement | null = null;
   private isPlaying = false;
+  private ducked = false;
+  private fadeTimer: number | null = null;
+
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.audio) {
+      const el = new Audio(TRACK_URL);
+      el.loop = true;
+      el.preload = 'none';
+      el.volume = 0;
+      this.audio = el;
+    }
+    return this.audio;
+  }
+
+  private clearFade(): void {
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
+
+  private fadeTo(targetVolume: number, durationMs: number, onComplete?: () => void): void {
+    const el = this.audio;
+    if (!el) return;
+    this.clearFade();
+
+    const startVol = el.volume;
+    const diff = targetVolume - startVol;
+    if (Math.abs(diff) < 0.005 || durationMs <= 0) {
+      el.volume = Math.max(0, Math.min(1, targetVolume));
+      onComplete?.();
+      return;
+    }
+
+    const steps = Math.max(1, Math.round(durationMs / 30));
+    let step = 0;
+    this.fadeTimer = window.setInterval(() => {
+      step += 1;
+      const progress = Math.min(1, step / steps);
+      el.volume = Math.max(0, Math.min(1, startVol + diff * progress));
+      if (progress >= 1) {
+        this.clearFade();
+        onComplete?.();
+      }
+    }, 30);
+  }
 
   public async toggle(): Promise<boolean> {
     if (this.isPlaying) {
       this.stop();
       return false;
     }
-    await this.start();
-    return true;
+    return this.start();
   }
 
-  public async start(): Promise<void> {
-    if (this.isPlaying || typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+  public async start(): Promise<boolean> {
+    if (this.isPlaying) return true;
+    const el = this.ensureAudio();
+    if (!el) return false;
 
-    this.ctx = new AudioCtx();
-    if (this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+    try {
+      el.loop = true;
+      await el.play();
+      this.isPlaying = true;
+      const target = this.ducked ? DUCKED_VOLUME : NORMAL_VOLUME;
+      this.fadeTo(target, 1000);
+      return true;
+    } catch {
+      this.isPlaying = false;
+      return false;
     }
-
-    const master = this.ctx.createGain();
-    master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.06, this.ctx.currentTime + 1.4);
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(340, this.ctx.currentTime);
-
-    filter.connect(master);
-    master.connect(this.ctx.destination);
-
-    // Subtle harmonic cinema pad (D2, A2, E3)
-    const freqs = [73.42, 110.0, 164.81];
-    this.oscs = freqs.map((freq, idx) => {
-      const osc = this.ctx!.createOscillator();
-      osc.type = idx === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, this.ctx!.currentTime);
-      const oscGain = this.ctx!.createGain();
-      oscGain.gain.setValueAtTime(idx === 0 ? 0.55 : 0.2, this.ctx!.currentTime);
-      osc.connect(oscGain);
-      oscGain.connect(filter);
-      osc.start();
-      return osc;
-    });
-
-    this.masterGain = master;
-    this.isPlaying = true;
   }
 
   public stop(): void {
-    if (!this.isPlaying || !this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
-    try {
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-      this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-    } catch {
-      // Ignore gain ramp errors on rapid teardown
-    }
-
-    const activeOscs = [...this.oscs];
-    const activeCtx = this.ctx;
-    setTimeout(() => {
-      activeOscs.forEach((o) => {
-        try {
-          o.stop();
-          o.disconnect();
-        } catch {
-          // Ignore
-        }
-      });
-      activeCtx.close().catch(() => {});
-    }, 450);
-
-    this.oscs = [];
-    this.masterGain = null;
-    this.ctx = null;
+    if (!this.isPlaying || !this.audio) return;
     this.isPlaying = false;
+    const el = this.audio;
+    this.fadeTo(0, 350, () => {
+      if (!this.isPlaying) {
+        el.pause();
+      }
+    });
+  }
+
+  public setDucked(shouldDuck: boolean): void {
+    this.ducked = shouldDuck;
+    if (!this.isPlaying || !this.audio) return;
+    this.fadeTo(shouldDuck ? DUCKED_VOLUME : NORMAL_VOLUME, 450);
   }
 }
 
