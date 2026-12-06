@@ -1,6 +1,6 @@
 const TRACK_URL = '/assets/portfolio/audio/background-music.mp3';
-const NORMAL_VOLUME = 0.23;
-const DUCKED_VOLUME = 0.036;
+const NORMAL_VOLUME = 0.3;
+const DUCKED_VOLUME = 0.05;
 
 /**
  * User-controlled looping background soundtrack player with smooth volume fades
