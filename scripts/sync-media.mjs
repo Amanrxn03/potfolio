@@ -181,12 +181,6 @@ function computeAspectRatio(width, height) {
 }
 
 function inferYearFromFilenameOrMeta(filename, creationTime) {
-  if (creationTime) {
-    const dt = new Date(creationTime);
-    if (!Number.isNaN(dt.getFullYear()) && dt.getFullYear() >= 2018 && dt.getFullYear() <= 2030) {
-      return dt.getFullYear();
-    }
-  }
   const patterns = [
     /\b(202[0-9])(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])\b/,
     /lv_\d+_(202[0-9])(0[1-9]|1[0-2])/,
@@ -198,6 +192,12 @@ function inferYearFromFilenameOrMeta(filename, creationTime) {
   for (const re of patterns) {
     const m = filename.match(re);
     if (m) return Number(m[1]);
+  }
+  if (creationTime) {
+    const dt = new Date(creationTime);
+    if (!Number.isNaN(dt.getFullYear()) && dt.getFullYear() >= 2018 && dt.getFullYear() <= 2030) {
+      return dt.getFullYear();
+    }
   }
   return null;
 }

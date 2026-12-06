@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:21:00.320Z",
+  "generatedAt": "2026-12-06T20:52:03.440Z",
   "driveFolderUrl": "https://drive.google.com/drive/folders/1_ZQgPUFYbabGJ1nuFbuq2Lt25NWq9XQN?usp=drive_link",
   "showreel": {
     "available": true,
@@ -12,14 +12,14 @@
     "totalVideosFound": 108,
     "uniqueVideos": 106,
     "duplicatesSkipped": 2,
-    "thumbnailsGenerated": 1,
-    "previewsGenerated": 1,
-    "webVideosGenerated": 1,
+    "thumbnailsGenerated": 0,
+    "previewsGenerated": 0,
+    "webVideosGenerated": 0,
     "needsExternalHosting": 55,
     "companionImages": 2,
-    "orphansRemoved": 3,
-    "newProjectsAdded": 1,
-    "existingProjectsPreserved": 105
+    "orphansRemoved": 0,
+    "newProjectsAdded": 0,
+    "existingProjectsPreserved": 106
   },
   "projects": [
     {
@@ -236,22 +236,22 @@
       "hostingMode": "local-optimized-cdn-recommended",
       "duration": 20.08,
       "width": 2160,
-      "height": 3840,
-      "resolution": "2160x3840",
-      "aspectRatio": "9:16",
+      "height": 1214,
+      "resolution": "2160x1214",
+      "aspectRatio": "16:9",
       "fps": 50,
       "format": "mp4",
       "videoCodec": "h264",
       "audioCodec": "aac",
-      "fileSizeBytes": 107929756,
-      "fileSizeMB": 102.93,
+      "fileSizeBytes": 57738277,
+      "fileSizeMB": 55.06,
       "year": 2025,
       "description": "",
       "role": "",
       "tools": [],
       "featured": false,
       "driveUrl": "https://drive.google.com/file/d/1BO2UI6HJTmXsCYmwbMOXcqbdjybvLasb/view?usp=drive_link",
-      "sha256": "3348957e779fe5c32514ea3cf5fff83b066650cfaa5315751a0b1c652d950226"
+      "sha256": "bb73caa8ff44bcee5f04fa0de6bb0de5b953d04e39bc0580cbb22d48a71c0aa9"
     },
     {
       "id": "cine-lv-0-20250910201408",
