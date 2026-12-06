@@ -27,10 +27,9 @@ export const PROFILE = {
     linkedin: 'https://www.linkedin.com/in/amandeep-pradhan-31ba932a4/',
     email: 'amandeeppradhan3@gmail.com',
     emailIsPlaceholder: false,
-    // Editable Instagram placeholder — replace with your live handle and profile URL
-    instagramHandle: '@amandeep.frames',
-    instagramUrl: 'https://www.instagram.com/',
-    instagramIsPlaceholder: true,
+    instagramHandle: '@_isdat_amaannnnn.28',
+    instagramUrl: 'https://www.instagram.com/_isdat_amaannnnn.28/',
+    instagramIsPlaceholder: false,
     driveArchive: 'https://drive.google.com/drive/folders/1_ZQgPUFYbabGJ1nuFbuq2Lt25NWq9XQN?usp=drive_link',
   },
 } as const;

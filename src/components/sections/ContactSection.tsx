@@ -94,23 +94,31 @@ export function ContactSection() {
               <FolderOpen className="h-4 w-4 text-cyan-electric" />
             </div>
             <div className="mt-6 space-y-2">
-              <p className="font-display text-lg font-semibold text-alabaster">
-                {PROFILE.links.instagramHandle}{' '}
-                {PROFILE.links.instagramIsPlaceholder && (
-                  <span className="font-mono text-[10px] font-normal text-silver">
-                    (Placeholder)
-                  </span>
-                )}
-              </p>
               <a
-                href={PROFILE.links.driveArchive}
+                href={PROFILE.links.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-electric underline hover:text-alabaster"
+                className="inline-flex items-center gap-1.5 font-display text-lg font-semibold text-alabaster transition hover:text-cyan-electric"
               >
-                <span>Google Drive Source Folder</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>{PROFILE.links.instagramHandle}</span>
+                <ArrowUpRight className="h-4 w-4 text-silver" />
               </a>
+              {PROFILE.links.instagramIsPlaceholder && (
+                <span className="ml-2 font-mono text-[10px] font-normal text-silver">
+                  (Placeholder)
+                </span>
+              )}
+              <div>
+                <a
+                  href={PROFILE.links.driveArchive}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-electric underline hover:text-alabaster"
+                >
+                  <span>Google Drive Source Folder</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
             <span className="mt-3 font-mono text-xs text-silver">{PROFILE.location}</span>
           </div>
