@@ -215,8 +215,8 @@ function deriveReadableTitle(filename, folderMeta, year) {
     return base
       .replace(/_s\b/g, "'s")
       .replace(/_/g, ': ')
+      .replace(/\s*\((\d+)\)$/, ' — Cut $1')
       .replace(/\s+/g, ' ')
-      .replace(/\((\d+)\)$/, ' — Cut $1')
       .trim();
   }
 
@@ -440,6 +440,7 @@ async function main() {
     webVideosGenerated: 0,
     needsExternalHosting: 0,
     companionImages: 0,
+    orphansRemoved: 0,
     newProjectsAdded: 0,
     existingProjectsPreserved: 0,
   };
@@ -497,6 +498,7 @@ async function main() {
       }
 
       const existing = existingByHash.get(fileHash);
+      const resolvedDriveUrl = driveUrl || existing?.driveUrl || '';
       let id = existing?.id;
       if (!id) {
         let candidate = `${folderMeta.idPrefix}-${slugify(filename)}`;
@@ -518,7 +520,7 @@ async function main() {
         fileStat,
         fileHash,
         existing,
-        driveUrl,
+        driveUrl: resolvedDriveUrl,
       });
     }
   }
@@ -552,19 +554,24 @@ async function main() {
         meta.videoCodec === 'h265';
 
       const maxEdge = ALWAYS_TRANSCODE_FOLDERS.has(folderMeta.sourceFolder) ? 1440 : 1080;
+      const previousWithSameId = existingById.get(id);
+      const contentReplaced = Boolean(previousWithSameId && previousWithSameId.sha256 !== fileHash);
+      const regen = FORCE_REGEN || contentReplaced;
 
       if (!DRY_RUN) {
-        if (FORCE_REGEN || !existsSync(thumbAbs)) {
+        if (regen || !existsSync(thumbAbs)) {
           await extractRepresentativeThumbnail(ffmpegPath, fullPath, thumbAbs, meta.duration);
           stats.thumbnailsGenerated += 1;
         }
-        if (FORCE_REGEN || !existsSync(previewAbs)) {
+        if (regen || !existsSync(previewAbs)) {
           await generatePreviewClip(ffmpegPath, fullPath, previewAbs, meta.duration);
           stats.previewsGenerated += 1;
         }
-        if (shouldTranscodeLocalVideo && (FORCE_REGEN || !existsSync(webVideoAbs))) {
+        if (shouldTranscodeLocalVideo && (regen || !existsSync(webVideoAbs))) {
           await generateWebOptimizedVideo(ffmpegPath, fullPath, webVideoAbs, maxEdge);
           stats.webVideosGenerated += 1;
+        } else if (!shouldTranscodeLocalVideo && contentReplaced && existsSync(webVideoAbs)) {
+          await fs.rm(webVideoAbs, { force: true });
         }
       }
 
@@ -592,10 +599,20 @@ async function main() {
         stats.newProjectsAdded += 1;
       }
 
+      const wasAutoTitle =
+        existing &&
+        existing.title === deriveReadableTitle(existing.filename, folderMeta, existing.year);
+      const nextTitle =
+        !existing
+          ? deriveReadableTitle(filename, folderMeta, year)
+          : existing.filename !== filename && (wasAutoTitle || !existing.title) && !existing.titleEdited
+            ? deriveReadableTitle(filename, folderMeta, year)
+            : existing.title || deriveReadableTitle(filename, folderMeta, year);
+
       const record = {
         id,
         filename,
-        title: existing?.title || deriveReadableTitle(filename, folderMeta, year),
+        title: nextTitle,
         category: existing?.category || folderMeta.category,
         categorySlug: folderMeta.categorySlug,
         extraCategories: existing?.extraCategories || [],
@@ -648,6 +665,27 @@ async function main() {
   });
 
   const projects = projectsByOrder.filter(Boolean);
+
+  // Clean up orphaned generated assets from deleted or replaced videos
+  if (!DRY_RUN && failedFiles.length === 0) {
+    const activeThumbs = new Set(projects.map((p) => path.basename(p.thumbnailUrl)));
+    const activePreviews = new Set(projects.map((p) => path.basename(p.previewUrl)));
+    const activeVideos = new Set(projects.filter((p) => p.videoUrl).map((p) => path.basename(p.videoUrl)));
+
+    for (const [dir, activeSet] of [
+      [THUMB_DIR, activeThumbs],
+      [PREVIEW_DIR, activePreviews],
+      [VIDEO_DIR, activeVideos],
+    ]) {
+      const files = await fs.readdir(dir);
+      for (const file of files) {
+        if (!activeSet.has(file)) {
+          await fs.rm(path.join(dir, file), { force: true });
+          stats.orphansRemoved += 1;
+        }
+      }
+    }
+  }
 
   // Check if a user showreel exists in public/assets/portfolio/showreel/
   let showreelInfo = {
