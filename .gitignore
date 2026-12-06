@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+
+# Raw local video archive (6 GB source folders — preserved locally, never bundled)
+Video projects/
+
+# Server-side-only local media index (never exposed to browser client)
+.media-index.json
+
+# Editor / scratch
+.vscode/*
+!.vscode/extensions.json
