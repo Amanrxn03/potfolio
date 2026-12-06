@@ -25,9 +25,9 @@ export const PROFILE = {
   contactSupporting: "Let's create something worth watching.",
   links: {
     linkedin: 'https://www.linkedin.com/in/amandeep-pradhan-31ba932a4/',
-    // Editable contact placeholders — replace with your live email and Instagram handle
-    email: 'amandeep.pradhan.edit@example.com',
-    emailIsPlaceholder: true,
+    email: 'amandeeppradhan3@gmail.com',
+    emailIsPlaceholder: false,
+    // Editable Instagram placeholder — replace with your live handle and profile URL
     instagramHandle: '@amandeep.frames',
     instagramUrl: 'https://www.instagram.com/',
     instagramIsPlaceholder: true,
