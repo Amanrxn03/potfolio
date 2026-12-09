@@ -26,6 +26,10 @@ export function Navbar({ activeSection }: { activeSection: string }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    return ambientAudio.subscribe(setAudioOn);
+  }, []);
+
   const handleNavClick = (sectionId: string) => {
     setMenuOpen(false);
     if (location.pathname !== '/') {
@@ -90,6 +94,7 @@ export function Navbar({ activeSection }: { activeSection: string }) {
             <button
               type="button"
               onClick={handleToggleAudio}
+              data-audio-toggle
               aria-label={audioOn ? 'Mute background music' : 'Play background music'}
               aria-pressed={audioOn}
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-electric ${

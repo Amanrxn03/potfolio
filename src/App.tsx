@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { CustomCursor } from './components/effects/CustomCursor';
 import { Navbar } from './components/layout/Navbar';
+import { ambientAudio } from './lib/ambientAudio';
 import { getQualityProfile } from './lib/webgl';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
@@ -25,6 +26,11 @@ function AppShell() {
   });
   const scrollProgressRef = useRef(0);
   const location = useLocation();
+
+  // Attempt automatic looping background music on visit (unlocks on first interaction if browser blocks autoplay)
+  useEffect(() => {
+    return ambientAudio.initAutoplay();
+  }, []);
 
   // Detect whether Vite dev local master streaming middleware is available
   useEffect(() => {
